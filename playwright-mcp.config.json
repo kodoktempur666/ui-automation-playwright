@@ -1,0 +1,20 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "isolated": true,
+    "launchOptions": {
+      "headless": true
+    },
+    "contextOptions": {
+      "baseURL": "https://www.lapor.go.id"
+    }
+  },
+  "network": {
+    "allowedOrigins": [
+      "https://www.lapor.go.id",
+      "https://www.lapor.go.id/*"
+    ]
+  },
+  "saveTrace": true,
+  "outputDir": "./mcp-output"
+}
