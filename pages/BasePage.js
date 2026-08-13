@@ -35,9 +35,6 @@ class BasePage {
       await expect(dialog).toHaveClass(/\bin\b/);
       await this.version35Button.click();
 
-      // Situs memanggil modal('show') dua kali. Callback kedua kadang membuka
-      // kembali modal yang sudah dipilih pada Chromium headless. Aksi user sudah
-      // dijalankan; buang residu modal agar callback stale tidak memblokir halaman.
       await dialog.evaluate((element) => {
         const $ = window.jQuery;
         $(element).off();

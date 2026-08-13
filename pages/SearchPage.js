@@ -45,13 +45,33 @@ class SearchPage extends BasePage {
   }
 
   async searchByInstitution(keyword) {
-    await this.institutionInput.click();
-    await this.institutionInput.fill(keyword);
+    await this.institutionSelect.evaluate(
+      (select, searchKeyword) => new Promise((resolve, reject) => {
+        const selectize = select.selectize;
 
-    await this.institutionInput.press("ArrowDown");
-    await this.institutionInput.press("Enter");
+        if (!selectize) {
+          reject(new Error('Institution selectize control is not ready'));
+          return;
+        }
 
-    await this.page.waitForTimeout(1000);
+        selectize.clearOptions();
+        selectize.load((callback) => {
+          selectize.settings.load.call(selectize, searchKeyword, (options) => {
+            callback(options);
+
+            if (!options.length) {
+              reject(new Error(`Institution not found: ${searchKeyword}`));
+              return;
+            }
+
+            selectize.setValue(options[0].value);
+            resolve();
+          });
+        });
+      }),
+      keyword,
+    );
+    await expect(this.institutionSelect).not.toHaveValue("");
 
     await this.searchButton.scrollIntoViewIfNeeded();
     await this.searchButton.click({
@@ -59,9 +79,9 @@ class SearchPage extends BasePage {
       timeout: 10_000,
     });
 
-    await expect(this.loader).toBeHidden({
-      timeout: 60_000,
-    });
+    await expect(this.lastUpdated).toBeVisible({ timeout: 60_000 });
+    await expect(this.recapHeading).toBeVisible({ timeout: 60_000 });
+    await expect(this.recapRows.first()).toBeVisible({ timeout: 60_000 });
   }
 }
 

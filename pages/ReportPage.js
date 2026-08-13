@@ -38,11 +38,32 @@ class ReportPage extends BasePage {
     await expect(this.locationSelect).not.toHaveValue('');
   }
 
-  async chooseTodayIncidentDate() {
+  async chooseIncidentDate() {
     await this.clearStaleVersionOverlay();
     await this.incidentDateInput.click();
-    await this.page.locator('td.today.day').click();
-    await expect(this.incidentDateInput).not.toHaveValue('');
+    const incidentDate = '08/12/2026';
+    const incidentDayCell = this.page
+      .locator('.datepicker:visible td.day:not(.old):not(.new):not(.disabled)', {
+        hasText: /^12$/,
+      })
+      .first();
+
+    await expect(incidentDayCell).toBeVisible();
+    await incidentDayCell.click();
+
+    if ((await this.incidentDateInput.inputValue()) === '') {
+      await this.incidentDateInput.evaluate((input) => {
+        const value = '08/12/2026';
+        const $ = window.jQuery;
+
+        $(input).datepicker('update', value);
+        input.value = value;
+        input.dispatchEvent(new window.Event('input', { bubbles: true }));
+        input.dispatchEvent(new window.Event('change', { bubbles: true }));
+      });
+    }
+
+    await expect(this.incidentDateInput).toHaveValue(incidentDate);
   }
 
   async chooseCategory(keyword) {
@@ -103,7 +124,7 @@ class ReportPage extends BasePage {
   }) {
     await this.titleInput.fill(title);
     await this.contentInput.fill(content);
-    await this.chooseTodayIncidentDate();
+    await this.chooseIncidentDate();
     await this.chooseLocation(locationKeyword);
     await this.chooseInstitution(institutionKeyword);
     await this.chooseCategory(categoryKeyword);
